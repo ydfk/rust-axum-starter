@@ -1,0 +1,11 @@
+app:
+  host: "127.0.0.1"
+  port: 31000
+  environment: "development"
+jwt:
+  secret: "replace-this-secret-before-production"
+  expiration: 604800
+database:
+  path: "data/db.sqlite"
+logging:
+  filter: "rust_axum_starter=info,tower_http=info"
