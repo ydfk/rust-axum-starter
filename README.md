@@ -1,6 +1,6 @@
 # Rust Axum Starter
 
-[![Rust](https://img.shields.io/badge/Rust-1.97-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/Rust-1.100-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Axum](https://img.shields.io/badge/Axum-0.8-6f42c1)](https://github.com/tokio-rs/axum)
 [![SQLx](https://img.shields.io/badge/SQLx-0.9-1f6feb)](https://github.com/launchbadge/sqlx)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](./CONTRACT.md)
@@ -22,7 +22,7 @@ The starter keeps transport, authentication, persistence, configuration, and API
 
 ## Highlights
 
-- Rust 1.97.1 with the 2024 edition and `unsafe` code forbidden
+- Rust 1.100.1 with the 2024 edition and `unsafe` code forbidden
 - Axum 0.8 and Tokio for the HTTP runtime
 - SQLx 0.9 with SQLite and embedded migrations
 - Argon2 password hashing and JWT authentication
@@ -41,14 +41,14 @@ The starter keeps transport, authentication, persistence, configuration, and API
 | Authentication | Argon2, JSON Web Tokens |
 | API documentation | Utoipa, Swagger UI, OpenAPI 3.1 |
 | Configuration | YAML, Serde |
-| Validation and errors | Validator, Problem Details |
-| Toolchain | Rust 1.97.1, Cargo, mise |
+| Validation and errors | Credential validation, Problem Details |
+| Toolchain | Rust 1.100.1, Cargo, mise |
 
 ## Quick start
 
 ### Prerequisites
 
-- [mise](https://mise.jdx.dev/) or a compatible Rust 1.97.1 toolchain
+- [mise](https://mise.jdx.dev/) or a compatible Rust 1.100.1 toolchain
 - A POSIX shell on macOS/Linux, or Command Prompt on Windows
 
 ### macOS or Linux
@@ -166,7 +166,7 @@ docker run --rm \
 ```
 
 > [!IMPORTANT]
-> The current `Dockerfile` declares port `25610`, while `config/config.yaml` listens on `31000`. The explicit `-p 31000:31000` mapping above matches the running service. Align the image metadata and runtime configuration before relying on automatic port discovery in an orchestrator.
+> The image declares `31000`. Mount the override above so the service listens on container interfaces instead of loopback.
 
 On Windows, use the same `--mount` target with an absolute host path accepted by Docker Desktop.
 
@@ -202,7 +202,8 @@ scripts\build.bat
 
 ## Compatibility notes
 
-- `argon2` remains on the latest stable `0.5.x` line because `0.6` is still a release candidate.
+- Authentication uses `argon2 0.6` and `jsonwebtoken 12`.
+- `.sqlx/` stores offline query metadata. After changing queries or tables, point `DATABASE_URL` at a migrated development database, run `cargo sqlx prepare` with SQLx CLI, and commit the updated metadata.
 - Keep [CONTRACT.md](./CONTRACT.md) synchronized with the other three starters whenever an endpoint or schema changes.
 - Treat Docker image construction as a separate verification step on a machine with Docker available.
 
@@ -218,4 +219,4 @@ Stop the conflicting process or change `app.port` in `config/config.local.yaml`.
 
 ### SQLx cannot open the database
 
-Ensure the process can create and write to the configured `data/` directory, and keep `mode=rwc` in the SQLite URL when the database file does not exist yet.
+Check that the service can write to the file at `database.path` and its parent directory.

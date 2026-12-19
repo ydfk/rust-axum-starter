@@ -4,7 +4,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     routing::{get, post},
 };
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::{OpenApi, ToSchema};
 use utoipa_swagger_ui::SwaggerUi;
@@ -226,20 +226,22 @@ async fn find_user_by_username(
     state: &AppState,
     username: &str,
 ) -> Result<Option<UserRecord>, AppError> {
-    sqlx::query_as::<_, UserRecord>(
-        "SELECT id, username, password_hash, created_at, updated_at FROM users WHERE username = ?",
+    sqlx::query_as!(
+        UserRecord,
+        r#"SELECT id AS "id: Uuid", username, password_hash, created_at AS "created_at: DateTime<Utc>", updated_at AS "updated_at: DateTime<Utc>" FROM users WHERE username = ?"#,
+        username
     )
-    .bind(username)
     .fetch_optional(&state.pool)
     .await
     .map_err(AppError::internal)
 }
 
 async fn find_user_by_id(state: &AppState, id: Uuid) -> Result<Option<UserRecord>, AppError> {
-    sqlx::query_as::<_, UserRecord>(
-        "SELECT id, username, password_hash, created_at, updated_at FROM users WHERE id = ?",
+    sqlx::query_as!(
+        UserRecord,
+        r#"SELECT id AS "id: Uuid", username, password_hash, created_at AS "created_at: DateTime<Utc>", updated_at AS "updated_at: DateTime<Utc>" FROM users WHERE id = ?"#,
+        id
     )
-    .bind(id)
     .fetch_optional(&state.pool)
     .await
     .map_err(AppError::internal)

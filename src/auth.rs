@@ -1,6 +1,6 @@
 use argon2::{
     Argon2,
-    password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString, rand_core::OsRng},
+    password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
 };
 use chrono::Utc;
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation, decode, encode};
@@ -16,9 +16,8 @@ struct Claims {
 
 pub async fn hash_password(password: String) -> Result<String, AppError> {
     tokio::task::spawn_blocking(move || {
-        let salt = SaltString::generate(&mut OsRng);
         Argon2::default()
-            .hash_password(password.as_bytes(), &salt)
+            .hash_password(password.as_bytes())
             .map(|hash| hash.to_string())
             .map_err(AppError::internal)
     })
@@ -46,7 +45,7 @@ pub fn create_token(user_id: &str, config: &JwtConfig) -> Result<String, AppErro
     encode(
         &Header::new(Algorithm::HS256),
         &claims,
-        &EncodingKey::from_secret(config.secret.as_bytes()),
+        &EncodingKey::from_secret(config.secret.as_bytes()).map_err(AppError::internal)?,
     )
     .map_err(AppError::internal)
 }
@@ -55,7 +54,7 @@ pub fn decode_subject(token: &str, config: &JwtConfig) -> Result<String, AppErro
     let validation = Validation::new(Algorithm::HS256);
     decode::<Claims>(
         token,
-        &DecodingKey::from_secret(config.secret.as_bytes()),
+        &DecodingKey::from_secret(config.secret.as_bytes()).map_err(AppError::internal)?,
         &validation,
     )
     .map(|data| data.claims.sub)

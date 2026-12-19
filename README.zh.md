@@ -1,6 +1,6 @@
 # Rust Axum Starter
 
-[![Rust](https://img.shields.io/badge/Rust-1.97-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/Rust-1.100-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Axum](https://img.shields.io/badge/Axum-0.8-6f42c1)](https://github.com/tokio-rs/axum)
 [![SQLx](https://img.shields.io/badge/SQLx-0.9-1f6feb)](https://github.com/launchbadge/sqlx)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](./CONTRACT.md)
@@ -22,7 +22,7 @@
 
 ## 主要特性
 
-- Rust 1.97.1、2024 edition，并禁止 `unsafe` 代码
+- Rust 1.100.1、2024 edition，并禁止 `unsafe` 代码
 - 使用 Axum 0.8 和 Tokio 提供 HTTP 运行时
 - 使用 SQLx 0.9、SQLite 和内嵌迁移
 - 使用 Argon2 哈希密码并通过 JWT 认证
@@ -41,14 +41,14 @@
 | 认证 | Argon2、JSON Web Tokens |
 | API 文档 | Utoipa、Swagger UI、OpenAPI 3.1 |
 | 配置 | YAML、Serde |
-| 校验与错误 | Validator、Problem Details |
-| 工具链 | Rust 1.97.1、Cargo、mise |
+| 校验与错误 | 凭据校验、Problem Details |
+| 工具链 | Rust 1.100.1、Cargo、mise |
 
 ## 快速开始
 
 ### 前置要求
 
-- [mise](https://mise.jdx.dev/) 或兼容的 Rust 1.97.1 工具链
+- [mise](https://mise.jdx.dev/) 或兼容的 Rust 1.100.1 工具链
 - macOS/Linux 使用 POSIX Shell，Windows 使用命令提示符
 
 ### macOS 或 Linux
@@ -166,7 +166,7 @@ docker run --rm \
 ```
 
 > [!IMPORTANT]
-> 当前 `Dockerfile` 声明端口 `25610`，而 `config/config.yaml` 监听 `31000`。上面的显式 `-p 31000:31000` 映射与实际服务一致。在编排平台中依赖自动端口发现之前，请统一镜像元数据和运行配置。
+> 镜像声明 `31000` 端口。请挂载上述覆盖文件，让服务监听容器网卡而非仅监听回环地址。
 
 Windows 使用相同的 `--mount` 目标，并把宿主机路径换成 Docker Desktop 接受的绝对路径。
 
@@ -202,7 +202,8 @@ scripts\build.bat
 
 ## 兼容性说明
 
-- `argon2` 保持在最新稳定的 `0.5.x` 系列，因为 `0.6` 仍是候选版本。
+- 认证使用 `argon2 0.6` 和 `jsonwebtoken 12`。
+- `.sqlx/` 保存离线查询元数据。修改查询或表结构后，将 `DATABASE_URL` 指向已迁移的开发库，使用 SQLx CLI 运行 `cargo sqlx prepare`，并提交更新后的元数据。
 - 修改端点或数据结构时，请保持 [CONTRACT.md](./CONTRACT.md) 与另外三个脚手架同步。
 - Docker 镜像构建应在装有 Docker 的机器上作为独立验证步骤执行。
 
@@ -218,4 +219,4 @@ scripts\build.bat
 
 ### SQLx 无法打开数据库
 
-确保进程能够创建并写入配置的 `data/` 目录；如果数据库文件尚不存在，请在 SQLite URL 中保留 `mode=rwc`。
+检查 `database.path` 指向的文件及其父目录是否允许服务进程写入。
